@@ -113,7 +113,7 @@ body::before{content:"";position:absolute;top:0;left:0;right:0;height:440px;back
 h1{font-size:29px;font-weight:800;line-height:1.15;margin:10px 0 8px;letter-spacing:-.02em}
 h1 em{font-family:var(--em-font);font-style:var(--em-style);background:var(--em-bg);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mo-ta{color:var(--muted);font-size:15px;line-height:1.55;max-width:340px;margin:0 auto}
-.social{display:flex;justify-content:center;gap:10px;margin:20px 0 28px}
+.social{display:flex;justify-content:center;gap:18px;margin:20px 0 28px}
 .social a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--soc-border);
   background:var(--soc-bg);color:var(--soc-color);transition:.15s}
 .social a:hover,.social a:focus-visible{border-color:var(--soc-hover);color:var(--soc-hover);outline:none}
@@ -123,7 +123,7 @@ h1 em{font-family:var(--em-font);font-style:var(--em-style);background:var(--em-
 .list{display:flex;flex-direction:column;gap:12px}
 .card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;text-decoration:none;color:var(--text);
   background:var(--card);border:1px solid var(--card-border);box-shadow:var(--card-shadow);transition:.15s}
-a.card:hover,a.card:focus-visible{border-color:var(--card-hover);transform:translateY(-1px);outline:none}
+a.card:hover,a.card:focus-visible{border-color:var(--card-hover);outline:none}
 .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ic-bg);color:var(--ic-color)}
 .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tx{flex:1;min-width:0}
@@ -143,6 +143,31 @@ a.card.hot:hover{border-color:var(--hot-border);filter:brightness(1.06)}
 .card.soon:not(.hot){border-style:dashed}
 .card.soon .go{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
   padding:4px 8px;border-radius:999px;border:1px solid currentColor;opacity:.85}
+/* nút Copy cạnh từng thẻ */
+.item{position:relative}
+.item>.card{padding-right:78px}
+.copy{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:54px;height:54px;padding:0;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font:700 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;background:rgba(255,255,255,.05);border:1px solid var(--card-border);
+  color:var(--text);transition:.15s}
+.copy:hover,.copy:focus-visible{border-color:var(--card-hover);color:var(--label);outline:none}
+.copy .st{display:flex;flex-direction:column;align-items:center;gap:5px}
+.copy .ok,.copy.done .cp{display:none}
+.copy.done .ok{display:flex}
+.copy.done{color:var(--label);border-color:var(--card-hover)}
+.copy svg,.mini svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.item.hot .copy{background:var(--hot-ic-bg);border-color:transparent;color:var(--hot-ic-color)}
+/* nút copy nhỏ ở góc icon tròn */
+.si{position:relative}
+.social .mini{position:absolute;right:-8px;bottom:-8px;width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;
+  cursor:pointer;background:var(--bg);border:1px solid var(--soc-border);color:var(--label);transition:.15s;-webkit-tap-highlight-color:transparent}
+.social .mini svg{width:13px;height:13px;fill:none;stroke-width:2.2}
+.social .mini:hover,.social .mini:focus-visible{border-color:var(--soc-hover);outline:none}
+.social .mini.done{background:var(--label);color:var(--bg);border-color:var(--label)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:9;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  width:max-content;max-width:calc(100% - 32px);padding:11px 16px;border-radius:12px;background:var(--label);color:#0a0b08;
+  font-size:13.5px;font-weight:700;line-height:1.4;text-align:center;box-shadow:0 14px 34px -12px rgba(0,0,0,.7);transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{margin-top:30px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
 .foot a{color:var(--label);text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -209,8 +234,11 @@ document.documentElement.style.background = getComputedStyle(document.body).back
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const href = l => l || (DEMO ? "#" : "");
 
-const social = SOCIAL.map(s => ({ ...s, link: href(s.link) }));
-if (EMAIL || DEMO) social.push({ ten: "Email hợp tác", link: EMAIL ? "mailto:" + EMAIL : "#", icon: "mail" });
+const COPY_IC  = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const CHECK_IC = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+const social = SOCIAL.map(s => ({ ...s, link: href(s.link), copy: s.link, kind: "link" }));
+if (EMAIL || DEMO) social.push({ ten: "Email hợp tác", link: EMAIL ? "mailto:" + EMAIL : "#", copy: EMAIL, kind: "email", icon: "mail" });
 
 const cards = LINKS.map(x => {
   const inner =
@@ -220,8 +248,10 @@ const cards = LINKS.map(x => {
   const cls = "card" + (x.noi_bat ? " hot" : "");
   const l = href(x.link);
   return l
-    ? `<a class="${cls}" href="${esc(l)}" target="_blank" rel="noopener">${inner}<span class="go">&rsaquo;</span></a>`
-    : `<div class="${cls} soon" aria-disabled="true">${inner}<span class="go">Sắp có</span></div>`;
+    ? `<div class="item${x.noi_bat ? " hot" : ""}"><a class="${cls}" href="${esc(l)}" target="_blank" rel="noopener">${inner}</a>` +
+      `<button type="button" class="copy" data-copy="${esc(x.link)}" data-kind="link" aria-label="Copy link ${esc(x.tieu_de)}">` +
+      `<span class="st cp">${COPY_IC}Copy</span><span class="st ok">${CHECK_IC}Đã chép</span></button></div>`
+    : `<div class="item"><div class="${cls} soon" aria-disabled="true">${inner}<span class="go">Sắp có</span></div></div>`;
 }).join("");
 
 document.getElementById("app").innerHTML = `
@@ -235,12 +265,48 @@ document.getElementById("app").innerHTML = `
     <p class="mo-ta">${esc(MO_TA)}</p>
   </header>
   <nav class="social" aria-label="Các kênh của Sơn">${social.filter(s => s.link).map(s =>
-    `<a href="${esc(s.link)}" target="_blank" rel="noopener" aria-label="${esc(s.ten)}" title="${esc(s.ten)}">${ICONS[s.icon] || ""}</a>`
+    `<div class="si"><a href="${esc(s.link)}" target="_blank" rel="noopener" aria-label="${esc(s.ten)}" title="${esc(s.ten)}">${ICONS[s.icon] || ""}</a>` +
+    (s.copy ? `<button type="button" class="mini" data-copy="${esc(s.copy)}" data-kind="${s.kind}" aria-label="Copy ${s.kind === "email" ? "email" : "link " + esc(s.ten)}" title="Copy ${s.kind === "email" ? "email" : "link"}">${COPY_IC}</button>` : "") +
+    `</div>`
   ).join("")}</nav>
   <section class="list">${cards}</section>
   <footer class="foot">© ${new Date().getFullYear()} ${esc(TEN.join(" "))}${
     EMAIL ? `<br>Hợp tác: <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>` : ""}</footer>
-</main>`;
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+
+/* ---------- Copy link: chạy cả trong trình duyệt của TikTok / Facebook ---------- */
+async function copyText(t) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; }
+  } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    const ok = document.execCommand("copy"); ta.remove();
+    if (ok) return true;
+  } catch (e) {}
+  return false;
+}
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 2600);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const t = b.dataset.copy;
+  if (!(await copyText(t))) { window.prompt("Bấm giữ để copy:", t); return; }
+  toast(b.dataset.kind === "email" ? "Đã copy email" : "Đã copy link. Mở Chrome hoặc Safari rồi dán vào để xem");
+  b.classList.add("done");
+  if (b.classList.contains("mini")) b.innerHTML = CHECK_IC;
+  setTimeout(() => { b.classList.remove("done"); if (b.classList.contains("mini")) b.innerHTML = COPY_IC; }, 1800);
+});
 </script>
 </body>
 </html>
